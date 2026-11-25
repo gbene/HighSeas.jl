@@ -26,8 +26,8 @@
 + h                 : Buffer size between RW and RS (can be zero)
 + xi                : x center of the nucleation patch
 + yi                : y center of the nucleation patch
-+ wi                : Half-width of the nucleation patch (can be zero)
-+ li                : Half-length of the nucleation patch (can be zero)
++ wi                : Width of the nucleation patch (can be zero)
++ li                : Length of the nucleation patch (can be zero)
 + tf                : final time to reach
 
 Note: Any line containing a "#" will be ignored
