@@ -41,14 +41,14 @@ function (ageingLaw::AgeingLaw)(theta, V, dt)
     Dc = ageingLaw.Dc
     theta_mem = ageingLaw.theta_mem
 
-    @.. thread=true theta_mem = theta * exp(-V * dt / Dc) + Dc / V * (1. - exp(-V * dt / Dc))
+    @.. thread=true theta_mem = theta * exp(-V * dt / Dc) + Dc / V * -expm1(-V * dt / Dc)#(1. - exp(-V * dt / Dc))
 
     return theta_mem
 end
 
 
 """
-SlipLaw(experiment::AbstractExperiment)
+    SlipLaw(experiment::AbstractExperiment)
 
 Create an SlipLaw object to use the slip law for calculating the state in the rate and state simulation
 
@@ -63,7 +63,7 @@ Create an SlipLaw object to use the slip law for calculating the state in the ra
 
 ### Examples
 
-- `SlipLaw(experiment::AbstractExperiment; gpu_id::Int=0)` -- SlipLaw law for the current experiment
+- `SlipLaw(experiment::AbstractExperiment)` -- SlipLaw law for the current experiment
 """
 struct SlipLaw <: AbstractStateLaw
 
@@ -81,8 +81,8 @@ struct SlipLaw <: AbstractStateLaw
 end
 
 function (slipLaw::SlipLaw)(theta, V, dt)
-    Dc = ageingLaw.Dc
-    theta_mem = ageingLaw.theta_mem
+    Dc = slipLaw.Dc
+    theta_mem = slipLaw.theta_mem
 
     @.. thread=true theta_mem = Dc/V * (V * theta / Dc)^exp(-V * dt / Dc)
 
