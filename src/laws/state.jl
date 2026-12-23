@@ -15,7 +15,7 @@ Create an AgeingLaw object to use the ageing law for calculating the state in th
 
 ### Examples
 
-- `AgeingLaw(experiment::AbstractExperiment; gpu_id::Int=0)` -- AgeingLaw rate law for the current experiment
+- `AgeingLaw(experiment::AbstractExperiment)` -- AgeingLaw rate law for the current experiment
 """
 struct AgeingLaw{M<:AbstractArray{Float64}} <: AbstractStateLaw
 
