@@ -1,0 +1,33 @@
+# ==================== input variables sheet ====================
+
+fract: 4
+tollo: 0.5e-3
+tolup: 5.0e-3
+cs: 3464
+rho: 2670
+nu: 0.25
+a: 0.004
+aRS: 0.016
+b: 0.01
+si0: 2.5e7
+Dc: 0.0005
+Vpl: 1.0e-9
+Vl: 1.0e-9
+Vi: 1.0e-9
+Vr: 1.0e-6
+fr: 0.6
+dpx: 8
+dpy: 8
+W: 2560
+L: 2560
+Wf: 400
+Lf: 400
+w: 200
+l: 200
+h: 0
+xnu: -50
+ynu: -50
+dtau0: 1.75e6
+Rnuc: 150
+T: 1
+tf: 10
