@@ -86,11 +86,11 @@ function loadObj(input::Tuple)
     return LoadedStep(input)
 end
 
-function loadObj(input::AbstractCatalog)
-    return input
+function loadObj(input::Union{AbstractCatalog, JLD2.ReconstructedMutable})
+    return Catalog(input.catalog)
 end
 
-function loadObj(input::AbstractCatalog, n_events::Int)
+function loadObj(input::Union{AbstractCatalog, JLD2.ReconstructedMutable}, n_events::Int)
     catalog = input.catalog[1:n_events, :]
 
     return Catalog(catalog)
@@ -165,7 +165,7 @@ function loadSSH(url, username, private_file, public_file, path)
         return data
 
     else
-        data  = load(ssh_data)["data"]
+        data  = loadData(ssh_data)
         return data
 
     end
