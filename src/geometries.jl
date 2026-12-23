@@ -489,7 +489,7 @@ struct CircularPatch{M<:AbstractArray{Int8}} <: AbstractPatch
         x = grid.x
         y = grid.y
 
-        dRW = @. Int8(sqrt(x^2+y^2) < w); #inside rate/velocity weakening area
+        dRW = @. Int8(sqrt(x^2+y^2) <= w); #inside rate/velocity weakening area
         dRS = @. Int8(dRW==0); #inside rate/velocity strengthening area
         dTR = @. Int8( (sqrt(x^2+y^2) >= w) * (sqrt(x^2+y^2) < w+h)); #Transition zone between RS and RW
 
@@ -519,7 +519,7 @@ struct CircularPatch{M<:AbstractArray{Int8}} <: AbstractPatch
         x = grid.x
         y = grid.y
 
-        dRW = @. Int8(sqrt(x^2+y^2) < w); #inside rate/velocity weakening area
+        dRW = @. Int8(sqrt(x^2+y^2) <= w); #inside rate/velocity weakening area
         dRS = @. Int8(dRW==0); #inside rate/velocity strengthening area
         dTR = @. Int8( (sqrt(x^2+y^2) >= w) * (sqrt(x^2+y^2) < w+h)); #Transition zone between RS and RW
 
