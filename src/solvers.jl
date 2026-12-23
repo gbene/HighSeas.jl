@@ -160,6 +160,7 @@ Solve the problem controlling either the number of steps or time.
 function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, solver::AbstractStepSolver)
 
     state = experiment.state
+    stepper = algorithm.stepper
     dx = state.dx
     V  = state.V
     theta  = state.theta
@@ -183,16 +184,17 @@ function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, sol
         else
             simsave(savers, stepper.step)
         end
-        simsave(savers)
 
 
     end
+    simsave(savers)
 
 end
 
 function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, solver::AbstractStepSolver, notifier::MailNotifier)
 
     state = experiment.state
+    stepper = algorithm.stepper
     dx = state.dx
     V  = state.V
     theta  = state.theta
@@ -217,10 +219,9 @@ function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, sol
         else
             simsave(savers, stepper.step)
         end
-        simsave(savers)
-
 
     end
+    simsave(savers)
     send(notifier, "Simulation $(experiment.start_time)", "Experiment ended at: $(string(now()))", ["$(experiment.outpath)/simulation.log"])
 
 end
@@ -228,6 +229,7 @@ end
 function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, solver::AbstractStepSolver, plotter::LivePlotter)
 
     state = experiment.state
+    stepper = algorithm.stepper
     dx = state.dx
     V  = state.V
     theta  = state.theta
@@ -249,16 +251,20 @@ function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, sol
         else
             simsave(savers, stepper.step)
         end
-        UpdatePlot(plotter)
-
+        plotter()
 
     end
-
+    simsave(savers)
+    if plotter.save_movie
+        save("$(plotter.outpath)/movie.mp4", plotter.io)
+    end
 end
 
 function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, solver::AbstractStepSolver, plotter::LivePlotter, notifier::MailNotifier)
 
     state = experiment.state
+    stepper = algorithm.stepper
+
     dx = state.dx
     V  = state.V
     theta  = state.theta
@@ -281,11 +287,14 @@ function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, sol
         else
             simsave(savers, stepper.step)
         end
-        UpdatePlot(plotter)
-
+        plotter()
 
     end
+    simsave(savers)
     send(notifier, "Simulation $(experiment.start_time)", "Experiment $(String(typeof(experiment).name.name)) ended at: $(string(now()))", ["$(experiment.outpath)/simulation.log"])
+    if plotter.save_movie
+        save("$(plotter.outpath)/movie.mp4", plotter.io)
+    end
 
 end
 
@@ -321,7 +330,7 @@ function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, sol
 
 
     end
-
+    simsave(savers)
 end
 
 function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, solver::AbstractTimeSolver, notifier::MailNotifier)
@@ -389,7 +398,7 @@ function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, sol
 
         plotter()
     end
-
+    simsave(savers)
     if plotter.save_movie
         save("$(plotter.outpath)/movie.mp4", plotter.io)
     end
@@ -426,7 +435,7 @@ function solve(experiment::AbstractExperiment, algorithm::AbstractAlgorithm, sol
 
 
     end
-
+    simsave(savers)
     if plotter.save_movie
         save("$(plotter.outpath)/movie.mp4", plotter.io)
     end
