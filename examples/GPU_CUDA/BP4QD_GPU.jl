@@ -1,7 +1,7 @@
 using HighSeas
 using CUDA # Change this to AMDGPU, METAL and so on to use those backends. METAL does not support Float64 so for now it is not supported
 using JLD2
-using GLMakie
+# using GLMakie
 using BenchmarkTools
 
 
@@ -58,7 +58,7 @@ detector = CatalogDetector(1e-3, 1e-2, experiment, algorithm)
 
 # Additional live plotting. This works only with CUDA.UnifiedMemory
 
-# plotter = RSPlotter(experiment, algorithm, 1, save_movie=true)
+# plotter = RSPlotter(experiment, algorithm, 100, save_movie=true, save_figure=true, save_when=[1000, 2000], show_figure=false)
 
 # Additional samplers
 
