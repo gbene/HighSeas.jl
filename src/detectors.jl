@@ -207,6 +207,8 @@ mutable struct CatalogDetector{S<:AbstractState, ST<:AbstractStepper, C<:Abstrac
     x::M
     y::M
     ruptured_nodes::B
+    nodes_prime::B
+    mask_contour::B
 
     time_start::Float64
     last_event_time::Float64
@@ -222,6 +224,8 @@ mutable struct CatalogDetector{S<:AbstractState, ST<:AbstractStepper, C<:Abstrac
         tau_start=zeros(sz)
         stressdrop=zeros(sz)
         ruptured_nodes=zeros(Int8, sz)
+        nodes_prime = zeros(Int8, sz)
+        mask_contour = zeros(Int8, sz)
 
         time_start=0.0
         last_event_time=0.0
@@ -244,6 +248,8 @@ mutable struct CatalogDetector{S<:AbstractState, ST<:AbstractStepper, C<:Abstrac
             x                   = memcopy(x, gpu_id)
             y                   = memcopy(y, gpu_id)
             ruptured_nodes      = memcopy(ruptured_nodes, gpu_id)
+            nodes_prime      = memcopy(nodes_prime, gpu_id)
+            mask_contour      = memcopy(mask_contour, gpu_id)
         end
 
         log_file = "$(experiment.outpath)/simulation.log"
@@ -252,8 +258,27 @@ mutable struct CatalogDetector{S<:AbstractState, ST<:AbstractStepper, C<:Abstrac
             typeof(catalog), typeof(dx_start),
             typeof(ruptured_nodes)}(false, 1, minVThresh, maxVThresh, state, stepper, material,
                                     catalog, dx_start, tau_start, slip, stressdrop, x, y,
-                                    ruptured_nodes, time_start, last_event_time, cell_area, log_file)
+                                    ruptured_nodes, nodes_prime, mask_contour, time_start, last_event_time, cell_area, log_file)
     end
+end
+
+function find_2d_contour!(mask, mask_prime, mask_contour)
+
+    permutations = [(1,0),(-1,0),(0,1),(0,-1)]
+    circshift!(mask_prime, mask, permutations[1])
+
+    mask_contour .= xor.(mask, mask_prime) .& mask
+
+    for p in permutations[2:end]
+        circshift!(mask_prime, mask, p)
+
+        mask_contour .|= xor.(mask, mask_prime) .& mask
+    end
+
+
+    return mask_contour
+
+
 end
 
 function (catalogDetector::CatalogDetector)(savers)
@@ -304,6 +329,10 @@ function (catalogDetector::CatalogDetector)(savers)
 
         @.. thread=true ruptured_nodes = catalogDetector.slip > material.Dc/2
 
+        find_2d_contour!(ruptured_nodes, catalogDetector.nodes_prime, catalogDetector.mask_contour)
+
+        index = findall(catalogDetector.mask_contour .== 1)
+
         total_nodes = sum(ruptured_nodes)
 
         Area = total_nodes*catalogDetector.cell_area
@@ -323,6 +352,8 @@ function (catalogDetector::CatalogDetector)(savers)
         catalog.Area[eventN] = Area
         catalog.MeanSlip[eventN] = MeanSlip
         catalog.MeanStress[eventN] = MeanStress
+        catalog.rupture_points[eventN] = index
+
         catalog.n_events += 1
         end_event_message(mag, catalogDetector.log_file)
         simsave(savers)
