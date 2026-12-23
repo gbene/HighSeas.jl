@@ -117,3 +117,29 @@ function (stressFFT::StressFFT)(dx, tau0)
     return tau
 
 end
+
+
+
+
+struct StressBP7 <: AbstractStressLaw
+
+    experiment::AbstractExperiment
+    stresslaw::AbstractStressLaw
+    stepper::AbstractStepper
+
+end
+
+
+function (stressBP7::StressBP7)(dx, tau0)
+
+    T = stressBP7.experiment.T
+    t = stressBP7.stepper.time
+    dtau0 = stressBP7.experiment.dtau0
+
+    tau = stressBP7.stresslaw(dx, tau0)
+    if t < T
+        return @.. thread=true tau + dtau0*exp((t-T)^2/(t*(t-2*T)))
+    else
+        return @.. thread=true tau + dtau0
+    end
+end

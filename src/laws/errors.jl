@@ -77,3 +77,70 @@ function (calcDoubleError::DoubleError)(A, B)
 
     return err, erra
 end
+
+
+struct VectorDoubleError{M<:AbstractArray{Float64,2}} <: AbstractErrorLaw
+
+    diff::M
+    amag::M
+    ratio::M
+
+    function VectorDoubleError(experiment::AbstractExperiment; gpu_id::Int=0)
+
+        Nrows = experiment.domain.grid.n_elementsy
+        Ncols = experiment.domain.grid.n_elementsx
+
+        diff        = zeros(Nrows, Ncols)
+        amag        = zeros(Nrows, Ncols)
+        ratio       = zeros(Nrows, Ncols)
+
+        if typeof(get_backend()) <: AbstractGPUBackend
+            diff        = memcopy(diff, gpu_id)
+            amag        = memcopy(amag, gpu_id)
+            ratio       = memcopy(ratio, gpu_id)
+        end
+
+        new{typeof(diff)}(diff, amag, ratio)
+    end
+
+    function VectorDoubleError{M}(diff::M, amag::M, ratio::M) where M
+        new{M}(diff, amag, ratio)
+    end
+
+end
+
+function (vectorDoubleError::VectorDoubleError)(A, B)
+    diff = vectorDoubleError.diff
+    ratio = vectorDoubleError.ratio
+
+
+    @.. thread=true diff = sqrt((A-B)^2)
+    @.. thread=true ratio = diff/max(A, eps(Float64))
+
+    err = norm(diff)/max(norm(A), eps(Float64))
+    erra = maximum(ratio)
+
+    # # This should make "indexing" GPU compatible code
+    # @.. thread=true mask = absdiff == erra # Using bool this allocates because thread=true does something to types. I think that the bool evaluation outputs Int so it gets converted to bool
+
+    # @.. thread=true absdiff = (erra / A) * mask # Using bool this allocates because it does type promotion to Int
+
+    # erra = sum(absdiff)
+
+    return err, erra
+end
+
+function (vectorDoubleError::VectorDoubleError)(A2, A3, B2, B3)
+    diff = vectorDoubleError.diff
+    amag = vectorDoubleError.amag
+    ratio = vectorDoubleError.ratio
+
+    @.. thread=true diff = sqrt((A2-B2)^2+(A3-B3))
+    @.. thread=true amag = sqrt((A2+A3)^2)
+    @.. thread=true ratio = diff/max(amag, eps(Float64))
+
+    err = norm(diff)/max(norm(amag),eps(Float64))
+    erra = maximum(ratio)
+
+    return err, erra
+end
