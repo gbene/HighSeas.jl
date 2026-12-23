@@ -1,5 +1,6 @@
 
 
+
 mutable struct RSPlotter <: LivePlotter
 
     state::AbstractState
@@ -21,15 +22,16 @@ mutable struct RSPlotter <: LivePlotter
                        save_movie::Bool=false, show_figure::Bool=true, save_figure::Bool=false, save_when::Vector=[])
 
 
-
-        fig = Figure(size=(1920,1080),fontsize = 20)
+        set_theme!(theme_latexfonts())
+        update_theme!(fontsize=25)
+        fig = Figure(size=(1920,1080))
         ax1  = Axis(fig[1,1], title="Slip", aspect=DataAspect())
         ax2  = Axis(fig[1,3], title="Log10(τ)", aspect=DataAspect())
         ax3  = Axis(fig[2,1], title="Log10(V)", aspect=DataAspect())
         ax4  = Axis(fig[2,3], title="Log10(θ)", aspect=DataAspect())
         ax5  = Axis(fig[3,:], title="Catalog", xlabel = "Time [yrs]", ylabel="Magnitude")
 
-        io = VideoStream(fig, visible=show_figure, framerate=60, compression=5)
+        io = VideoStream(fig, visible=show_figure, framerate=24, compression=5)
 
         outpath = "$(experiment.outpath)/movie_and_figures"
 
@@ -80,13 +82,13 @@ mutable struct RSPlotter <: LivePlotter
         stem!(ax5, obs5, obs6)
 
 
-        Colorbar(fig[1,2], hm1)
-        Colorbar(fig[1,4], hm2)
-        Colorbar(fig[2,2], hm3)
-        Colorbar(fig[2,4], hm4)
+        Colorbar(fig[1,2], hm1, tickformat=" {:.1f}",ticklabelspace=50)
+        Colorbar(fig[1,4], hm2, tickformat=" {:.1f}",ticklabelspace=50)
+        Colorbar(fig[2,2], hm3, tickformat=" {:.1f}",ticklabelspace=50)
+        Colorbar(fig[2,4], hm4, tickformat=" {:.1f}",ticklabelspace=50)
         colsize!(fig.layout, 1, Aspect(1, 1.0))
         colsize!(fig.layout, 3, Aspect(1, 1.0))
-
+        # colgap!(fig.layout, 2, Relative(0.05))
         # resize_to_layout!(fig)
 
         if show_figure
@@ -126,7 +128,7 @@ function (rsPlotter::RSPlotter)()
             rsPlotter.eventn +=1
         end
 
-        stepper_time = round(rsPlotter.stepper.time, digits=2)/(365*24*60*60)
+        stepper_time = round(rsPlotter.stepper.time /(365*24*60*60), digits=3)
         rsPlotter.label.text = "Simulation time: $stepper_time years\n Step: $step"
 
         if rsPlotter.save_movie
